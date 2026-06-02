@@ -1,0 +1,67 @@
+{
+  "name": "shortlist",
+  "version": "0.0.1",
+  "description": "Dynamic tool selection for AI SDK agents — index your tools and expose only the most relevant ones to the model on every step.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Andreas Enemyr <andreas.enemyr@gmail.com>",
+  "keywords": [
+    "shortlist",
+    "ai",
+    "ai-sdk",
+    "vercel-ai-sdk",
+    "tools",
+    "tool-selection",
+    "tool-routing",
+    "agents",
+    "llm",
+    "rag",
+    "bm25",
+    "embeddings",
+    "semantic-search"
+  ],
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./eval": {
+      "types": "./dist/eval/index.d.ts",
+      "import": "./dist/eval/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test src/test"
+  },
+  "peerDependencies": {
+    "ai": ">=4.0",
+    "zod": ">=3.25 || >=4.0"
+  },
+  "peerDependenciesMeta": {
+    "ai": {
+      "optional": false
+    },
+    "zod": {
+      "optional": false
+    }
+  },
+  "devDependencies": {
+    "@ai-sdk/openai": "^3.0.49",
+    "@types/node": "^25.5.0",
+    "ai": "^6.0.141",
+    "tsup": "^8.5.1",
+    "typescript": "^6.0.2"
+  }
+}
