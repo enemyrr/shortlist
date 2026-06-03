@@ -68,8 +68,13 @@ createToolIndex(tools, { strategy: "semantic", embeddingModel });
 ```
 
 `combined` runs keyword and semantic search in parallel and fuses the normalized
-scores (≈30% keyword / 70% semantic). If the embedding call fails, it falls back to
-keyword-only so selection never hard-fails.
+scores. The base weighting is ≈30% keyword / 70% semantic, but by default the keyword
+weight is **scaled per query by how much of it the keyword index actually matches**
+(`adaptiveFusion`): a paraphrase or a query in another language — where keyword would
+only be matching noise — fuses as semantic-only, while a query that reuses the tools'
+words keeps keyword's exact-match anchoring. Tune the base split with `fusionWeights`,
+or set `adaptiveFusion: false` for a fixed ratio. If the embedding call fails, `combined`
+falls back to keyword-only so selection never hard-fails — at warm-up *or* per query.
 
 When you use embeddings, call `await index.warmUp()` once at startup to pre-compute
 tool embeddings (and persist them with an [embedding cache](#caching-embeddings)) so
@@ -214,6 +219,30 @@ const report = await evalToolIndex(index, [
 console.log(report); // { top1, top3, top5, avgLatencyMs, misses }
 ```
 
+## Benchmarks
+
+There's a real, reproducible benchmark in [`bench/`](./bench) — a ~215-tool corpus and a
+labeled query set split by **query type**, so you can see *when* each strategy wins. Run
+`npm run bench` (keyword only, no key) or `npm run bench:write` (adds the embedding modes
+when `OPENAI_API_KEY` is set, and regenerates [`bench/RESULTS.md`](./bench/RESULTS.md)).
+
+Top-5 accuracy by query type (215 tools, 99 queries, `text-embedding-3-small`):
+
+| query type | keyword | combined | semantic |
+| --- | --- | --- | --- |
+| lexical (reuses the tool's words) | 100% | 100% | 100% |
+| exact-name (DynamoDB, Lambda, …) | 100% | 100% | 100% |
+| typo / misspelling | 80% | 100% | 100% |
+| acronym (k8s, PR, FX) | 67% | 100% | 83% |
+| paraphrase (same intent, new words) | 10% | 90% | 90% |
+| verbose / noisy phrasing | 25% | 88% | 88% |
+| multilingual (sv/fr/es/de) | 25% | 100% | 100% |
+
+Keyword is perfect when the query reuses the tool's words and effectively free; embeddings
+are what carry paraphrases, noisy phrasing, and other languages. `combined` (with adaptive
+fusion) is the best all-rounder — it matches semantic recall *and* keeps keyword's
+exact-match anchoring, where pure semantic slips (acronyms 100% vs 83%, top-5).
+
 ## API reference
 
 ```ts
@@ -237,6 +266,8 @@ interface ToolIndexOptions {
   enrichDescriptions?: boolean;
   relatedTools?: Record<string, string[]>;
   queryCacheSize?: number;
+  fusionWeights?: { keyword?: number; semantic?: number }; // combined base split, default 0.3/0.7
+  adaptiveFusion?: boolean; // scale keyword weight by per-query coverage, default true
 }
 ```
 
