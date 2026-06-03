@@ -164,6 +164,8 @@ export function createToolIndex<TOOLS extends ToolSet>(
     enrichDescriptions: shouldEnrich = false,
     relatedTools: indexRelatedTools,
     queryCacheSize,
+    fusionWeights,
+    adaptiveFusion,
   } = options;
 
   const strategy = options.strategy
@@ -193,7 +195,13 @@ export function createToolIndex<TOOLS extends ToolSet>(
           'Example: createToolIndex(tools, { embeddingModel: openai.embeddingModel("text-embedding-3-small") })',
         );
       }
-      return new CombinedSearch(descs, embeddingModel, embeddingCache, queryCacheSize);
+      return new CombinedSearch(descs, embeddingModel, {
+        cache: embeddingCache,
+        queryCacheSize,
+        keywordWeight: fusionWeights?.keyword,
+        semanticWeight: fusionWeights?.semantic,
+        adaptiveFusion,
+      });
     } else if (strategy === "semantic") {
       if (!embeddingModel) {
         throw new Error(

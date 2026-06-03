@@ -83,6 +83,18 @@ export interface ToolIndexOptions {
    * set 0 to disable.
    */
   queryCacheSize?: number;
+  /**
+   * Base fusion weights for the "combined" strategy (keyword vs. semantic).
+   * Default { keyword: 0.3, semantic: 0.7 }. Only the ratio matters.
+   */
+  fusionWeights?: { keyword?: number; semantic?: number };
+  /**
+   * When true (default), the "combined" strategy scales the keyword weight down
+   * for queries the keyword index barely matches — paraphrases, other languages —
+   * so the semantic channel carries them, while keeping keyword's anchoring on
+   * exact/lexical queries. Set false to use the fixed fusionWeights for every query.
+   */
+  adaptiveFusion?: boolean;
 }
 
 export interface ToolDescription {
