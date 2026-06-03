@@ -1,6 +1,6 @@
 {
   "name": "shortlist",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Dynamic tool selection for AI SDK agents — index your tools and expose only the most relevant ones to the model on every step.",
   "type": "module",
   "license": "MIT",
